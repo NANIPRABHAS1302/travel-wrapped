@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Travel Wrapped — Interactive Travel Recap Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Left Sidebar: Trip Builder, Import/Export & Trip List -->
+      <aside id="sidebar" class="sidebar" aria-label="Trip Builder">
+        <header class="sidebar-header">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9.5" />
+                <path d="M2.8 12h18.4" />
+                <path d="M12 2.5c2.8 2.6 4.2 5.9 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.9-4.2-9.5s1.4-6.9 4.2-9.5Z" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="brand-title">Travel Wrapped</h1>
+              <p class="brand-subtitle">Phase 1 · Trip Builder &amp; Map</p>
+            </div>
+          </div>
+
+          <button
+            id="sidebar-toggle-mobile"
+            class="icon-btn mobile-only"
+            type="button"
+            aria-label="Toggle trip builder panel"
+            aria-expanded="true"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+
+        <!-- Live Mini-Summary Stats -->
+        <section class="stats-strip" aria-label="Trip Summary">
+          <div class="stat-card">
+            <span class="stat-label">Total Trips</span>
+            <strong id="stat-total-trips" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Distance</span>
+            <strong id="stat-total-distance" class="stat-value">0 <span>km</span></strong>
+          </div>
+        </section>
+
+        <!-- Quick Actions: Sample Data, Import, Export -->
+        <section class="io-toolbar" aria-label="Import and Export">
+          <button id="btn-load-sample" class="btn btn-accent" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3v3m0 12v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M3 12h3m12 0h3M4.9 19.1 7 17m10-10 2.1-2.1" />
+            </svg>
+            <span>Load Sample Year</span>
+          </button>
+
+          <div class="io-toolbar-row">
+            <button id="btn-import" class="btn btn-secondary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Import CSV / JSON</span>
+            </button>
+            <input
+              id="file-import-input"
+              type="file"
+              accept=".csv,.json,application/json,text/csv"
+              hidden
+            />
+
+            <button id="btn-export" class="btn btn-secondary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Export JSON</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Scrollable Body: Add Trip Form + Ordered Trip List -->
+        <div class="sidebar-scroll">
+          <section class="panel-section" aria-labelledby="form-heading">
+            <div class="section-header">
+              <h2 id="form-heading" class="section-title">Add a Trip</h2>
+              <button
+                id="btn-swap-cities"
+                class="text-btn"
+                type="button"
+                title="Swap origin and destination"
+              >
+                ⇅ Swap
+              </button>
+            </div>
+
+            <form id="trip-form" class="trip-form" novalidate>
+              <!-- Origin Autocomplete -->
+              <div class="field-group autocomplete-wrapper">
+                <label class="field-label" for="input-origin">Origin City</label>
+                <div class="input-with-status">
+                  <input
+                    id="input-origin"
+                    name="origin"
+                    type="text"
+                    class="text-input"
+                    placeholder="Search city (e.g. Hyderabad, Mumbai)"
+                    autocomplete="off"
+                    required
+                  />
+                  <span id="origin-coord-badge" class="coord-badge" hidden>Pinned</span>
+                </div>
+                <ul
+                  id="origin-dropdown"
+                  class="autocomplete-dropdown"
+                  role="listbox"
+                  aria-label="Origin city suggestions"
+                  hidden
+                ></ul>
+              </div>
+
+              <!-- Destination Autocomplete -->
+              <div class="field-group autocomplete-wrapper">
+                <label class="field-label" for="input-destination">Destination City</label>
+                <div class="input-with-status">
+                  <input
+                    id="input-destination"
+                    name="destination"
+                    type="text"
+                    class="text-input"
+                    placeholder="Search city (e.g. Tokyo, Bengaluru)"
+                    autocomplete="off"
+                    required
+                  />
+                  <span id="destination-coord-badge" class="coord-badge" hidden>Pinned</span>
+                </div>
+                <ul
+                  id="destination-dropdown"
+                  class="autocomplete-dropdown"
+                  role="listbox"
+                  aria-label="Destination city suggestions"
+                  hidden
+                ></ul>
+              </div>
+
+              <!-- Transport Mode Selector -->
+              <div class="field-group">
+                <span class="field-label">Transport Mode</span>
+                <div id="mode-selector" class="mode-grid" role="radiogroup" aria-label="Transport Mode">
+                  <button
+                    type="button"
+                    class="mode-btn is-active"
+                    data-mode="plane"
+                    role="radio"
+                    aria-checked="true"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z" />
+                    </svg>
+                    <span>Plane</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    data-mode="train"
+                    role="radio"
+                    aria-checked="false"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <rect x="5" y="3" width="14" height="14" rx="3" />
+                      <path d="M5 11h14M12 3v8M8 21l2-4m6 4-2-4M9 14h.01M15 14h.01" />
+                    </svg>
+                    <span>Train</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    data-mode="car"
+                    role="radio"
+                    aria-checked="false"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path d="M5 11 7 6h10l2 5M3 17v-5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v5" />
+                      <path d="M3 17h18M5 17v2m14-2v2M7.5 14h.01M16.5 14h.01" />
+                    </svg>
+                    <span>Car</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    data-mode="bus"
+                    role="radio"
+                    aria-checked="false"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <rect x="4" y="3" width="16" height="15" rx="2.5" />
+                      <path d="M4 11h16M8 18v3m8-3v3M8 14.5h.01M16 14.5h.01M4 7h16" />
+                    </svg>
+                    <span>Bus</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Date & Optional Label -->
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label" for="input-date">Trip Date</label>
+                  <input id="input-date" name="date" type="date" class="text-input" required />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="input-label">Label / Note <span class="muted">(optional)</span></label>
+                  <input
+                    id="input-label"
+                    name="label"
+                    type="text"
+                    class="text-input"
+                    placeholder="e.g. Summer getaway"
+                    maxlength="80"
+                  />
+                </div>
+              </div>
+
+              <p id="form-feedback" class="form-feedback" role="alert" hidden></p>
+
+              <button type="submit" class="btn btn-primary btn-full">
+                + Add Trip to Timeline
+              </button>
+            </form>
+          </section>
+
+          <!-- Ordered Trip List -->
+          <section class="panel-section trip-list-section" aria-labelledby="list-heading">
+            <div class="section-header">
+              <h2 id="list-heading" class="section-title">Your Trips</h2>
+              <div class="section-actions">
+                <button id="btn-fit-bounds" class="text-btn" type="button" title="Fit map to all trips">
+                  Fit Map
+                </button>
+                <button id="btn-clear-trips" class="text-btn text-btn-danger" type="button" hidden>
+                  Clear All
+                </button>
+              </div>
+            </div>
+
+            <div id="trip-list-empty" class="empty-state">
+              <p class="empty-title">No trips added yet</p>
+              <p class="empty-copy">
+                Search for an origin &amp; destination above, import a CSV/JSON file, or click
+                <strong>Load Sample Year</strong> to explore right away.
+              </p>
+            </div>
+
+            <ol id="trip-list" class="trip-list"></ol>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Main Map Canvas -->
+      <main class="map-stage" aria-label="Interactive Travel Map">
+        <div id="map" class="map-canvas"></div>
+
+        <!-- Mobile Drawer Open Button -->
+        <button
+          id="sidebar-open-mobile"
+          class="floating-pill mobile-only"
+          type="button"
+          aria-label="Open trip builder"
+        >
+          ☰ Trips
+        </button>
+
+        <!-- Map Style Switcher -->
+        <div class="map-overlay-top-right">
+          <div id="map-theme-switcher" class="theme-switcher" role="group" aria-label="Map Style">
+            <button type="button" class="theme-btn is-active" data-theme="dark">Dark</button>
+            <button type="button" class="theme-btn" data-theme="light">Light</button>
+            <button type="button" class="theme-btn" data-theme="positron">Positron</button>
+          </div>
+        </div>
+
+        <!-- Legend Pill (Bottom Left) -->
+        <div class="map-legend" aria-label="Transport Mode Legend">
+          <span class="legend-item"><i class="dot dot-plane"></i>Plane</span>
+          <span class="legend-item"><i class="dot dot-train"></i>Train</span>
+          <span class="legend-item"><i class="dot dot-car"></i>Car</span>
+          <span class="legend-item"><i class="dot dot-bus"></i>Bus</span>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container" class="toast-container" aria-live="polite"></div>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

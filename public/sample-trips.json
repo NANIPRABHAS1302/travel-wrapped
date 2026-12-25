@@ -1,0 +1,82 @@
+[
+  {
+    "id": "sample-1",
+    "origin": {
+      "name": "Hyderabad, India",
+      "lat": 17.385,
+      "lng": 78.4867
+    },
+    "destination": {
+      "name": "Bengaluru, India",
+      "lat": 12.9716,
+      "lng": 77.5946
+    },
+    "mode": "bus",
+    "date": "2026-01-18",
+    "label": "Overnight sleeper to tech summit"
+  },
+  {
+    "id": "sample-2",
+    "origin": {
+      "name": "Bengaluru, India",
+      "lat": 12.9716,
+      "lng": 77.5946
+    },
+    "destination": {
+      "name": "Mysuru, India",
+      "lat": 12.2958,
+      "lng": 76.6394
+    },
+    "mode": "car",
+    "date": "2026-03-07",
+    "label": "Weekend road trip along the expressway"
+  },
+  {
+    "id": "sample-3",
+    "origin": {
+      "name": "Bengaluru, India",
+      "lat": 12.9716,
+      "lng": 77.5946
+    },
+    "destination": {
+      "name": "Mumbai, India",
+      "lat": 19.076,
+      "lng": 72.8777
+    },
+    "mode": "train",
+    "date": "2026-05-14",
+    "label": "Scenic rail journey across the Western Ghats"
+  },
+  {
+    "id": "sample-4",
+    "origin": {
+      "name": "Mumbai, India",
+      "lat": 19.076,
+      "lng": 72.8777
+    },
+    "destination": {
+      "name": "Tokyo, Japan",
+      "lat": 35.6762,
+      "lng": 139.6503
+    },
+    "mode": "plane",
+    "date": "2026-08-22",
+    "label": "Summer escape to Japan"
+  },
+  {
+    "id": "sample-5",
+    "origin": {
+      "name": "Tokyo, Japan",
+      "lat": 35.6762,
+      "lng": 139.6503
+    },
+    "destination": {
+      "name": "Kyoto, Japan",
+      "lat": 35.0116,
+      "lng": 135.7681
+    },
+    "mode": "train",
+    "date": "2026-08-27",
+    "label": "Shinkansen bullet train ride"
+  }
+]

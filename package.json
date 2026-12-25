@@ -1,0 +1,20 @@
+{
+  "name": "travel-wrapped",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Spotify Wrapped-style animated travel recaps on an interactive map",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@turf/turf": "^7.2.0",
+    "maplibre-gl": "^5.1.0",
+    "papaparse": "^5.5.2"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
