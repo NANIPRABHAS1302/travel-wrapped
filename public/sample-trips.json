@@ -1,82 +1,186 @@
 [
   {
     "id": "sample-1",
+    "journeyNumber": 1,
+    "journeyTitle": "ARUNACHALAM",
     "origin": {
-      "name": "Hyderabad, India",
+      "name": "Hyderabad",
+      "state": "Telangana",
+      "country": "India",
       "lat": 17.385,
       "lng": 78.4867
     },
     "destination": {
-      "name": "Bengaluru, India",
+      "name": "Arunachalam",
+      "state": "Tamil Nadu",
+      "country": "India",
+      "lat": 12.2253,
+      "lng": 79.0747
+    },
+    "mode": "car",
+    "isReturn": false,
+    "date": "2026-01-18",
+    "label": "Dawn road trip to Tiruvannamalai"
+  },
+  {
+    "id": "sample-2",
+    "journeyNumber": 1,
+    "journeyTitle": "ARUNACHALAM",
+    "origin": {
+      "name": "Arunachalam",
+      "state": "Tamil Nadu",
+      "country": "India",
+      "lat": 12.2253,
+      "lng": 79.0747
+    },
+    "destination": {
+      "name": "Hyderabad",
+      "state": "Telangana",
+      "country": "India",
+      "lat": 17.385,
+      "lng": 78.4867
+    },
+    "mode": "car",
+    "isReturn": true,
+    "date": "2026-01-21",
+    "label": "Drive back home"
+  },
+  {
+    "id": "sample-3",
+    "journeyNumber": 2,
+    "journeyTitle": "BENGALURU TECH",
+    "origin": {
+      "name": "Hyderabad",
+      "state": "Telangana",
+      "country": "India",
+      "lat": 17.385,
+      "lng": 78.4867
+    },
+    "destination": {
+      "name": "Bengaluru",
+      "state": "Karnataka",
+      "country": "India",
       "lat": 12.9716,
       "lng": 77.5946
     },
     "mode": "bus",
-    "date": "2026-01-18",
+    "isReturn": false,
+    "date": "2026-03-10",
     "label": "Overnight sleeper to tech summit"
   },
   {
-    "id": "sample-2",
+    "id": "sample-4",
+    "journeyNumber": 2,
+    "journeyTitle": "BENGALURU TECH",
     "origin": {
-      "name": "Bengaluru, India",
+      "name": "Bengaluru",
+      "state": "Karnataka",
+      "country": "India",
       "lat": 12.9716,
       "lng": 77.5946
     },
     "destination": {
-      "name": "Mysuru, India",
-      "lat": 12.2958,
-      "lng": 76.6394
-    },
-    "mode": "car",
-    "date": "2026-03-07",
-    "label": "Weekend road trip along the expressway"
-  },
-  {
-    "id": "sample-3",
-    "origin": {
-      "name": "Bengaluru, India",
-      "lat": 12.9716,
-      "lng": 77.5946
-    },
-    "destination": {
-      "name": "Mumbai, India",
-      "lat": 19.076,
-      "lng": 72.8777
+      "name": "Hyderabad",
+      "state": "Telangana",
+      "country": "India",
+      "lat": 17.385,
+      "lng": 78.4867
     },
     "mode": "train",
-    "date": "2026-05-14",
-    "label": "Scenic rail journey across the Western Ghats"
-  },
-  {
-    "id": "sample-4",
-    "origin": {
-      "name": "Mumbai, India",
-      "lat": 19.076,
-      "lng": 72.8777
-    },
-    "destination": {
-      "name": "Tokyo, Japan",
-      "lat": 35.6762,
-      "lng": 139.6503
-    },
-    "mode": "plane",
-    "date": "2026-08-22",
-    "label": "Summer escape to Japan"
+    "isReturn": true,
+    "date": "2026-03-14",
+    "label": "Vande Bharat express return"
   },
   {
     "id": "sample-5",
+    "journeyNumber": 3,
+    "journeyTitle": "GOA MONSOON",
     "origin": {
-      "name": "Tokyo, Japan",
-      "lat": 35.6762,
-      "lng": 139.6503
+      "name": "Hyderabad",
+      "state": "Telangana",
+      "country": "India",
+      "lat": 17.385,
+      "lng": 78.4867
     },
     "destination": {
-      "name": "Kyoto, Japan",
-      "lat": 35.0116,
-      "lng": 135.7681
+      "name": "Goa",
+      "state": "Goa",
+      "country": "India",
+      "lat": 15.2993,
+      "lng": 74.124
+    },
+    "mode": "flight",
+    "isReturn": false,
+    "date": "2026-06-19",
+    "label": "Coastal weekend getaway"
+  },
+  {
+    "id": "sample-6",
+    "journeyNumber": 3,
+    "journeyTitle": "GOA MONSOON",
+    "origin": {
+      "name": "Goa",
+      "state": "Goa",
+      "country": "India",
+      "lat": 15.2993,
+      "lng": 74.124
+    },
+    "destination": {
+      "name": "Mumbai",
+      "state": "Maharashtra",
+      "country": "India",
+      "lat": 19.076,
+      "lng": 72.8777
     },
     "mode": "train",
-    "date": "2026-08-27",
-    "label": "Shinkansen bullet train ride"
+    "isReturn": false,
+    "date": "2026-06-23",
+    "label": "Konkan Railway through the ghats"
+  },
+  {
+    "id": "sample-7",
+    "journeyNumber": 4,
+    "journeyTitle": "JAIPUR ROYAL",
+    "origin": {
+      "name": "Mumbai",
+      "state": "Maharashtra",
+      "country": "India",
+      "lat": 19.076,
+      "lng": 72.8777
+    },
+    "destination": {
+      "name": "Jaipur",
+      "state": "Rajasthan",
+      "country": "India",
+      "lat": 26.9124,
+      "lng": 75.7873
+    },
+    "mode": "flight",
+    "isReturn": false,
+    "date": "2026-10-08",
+    "label": "Pink City heritage tour"
+  },
+  {
+    "id": "sample-8",
+    "journeyNumber": 4,
+    "journeyTitle": "JAIPUR ROYAL",
+    "origin": {
+      "name": "Jaipur",
+      "state": "Rajasthan",
+      "country": "India",
+      "lat": 26.9124,
+      "lng": 75.7873
+    },
+    "destination": {
+      "name": "Hyderabad",
+      "state": "Telangana",
+      "country": "India",
+      "lat": 17.385,
+      "lng": 78.4867
+    },
+    "mode": "flight",
+    "isReturn": true,
+    "date": "2026-10-13",
+    "label": "Flight back home"
   }
 ]

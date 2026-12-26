@@ -1,7 +1,7 @@
 const PHOTON_ENDPOINT = 'https://photon.komoot.io/api/';
 
 /**
- * Format a Photon GeoJSON feature into a concise city object { name, lat, lng, subtitle }.
+ * Format a Photon GeoJSON feature into a clean city object { name, state, country, lat, lng, subtitle }.
  */
 function formatPhotonFeature(feature) {
   const props = feature?.properties || {};
@@ -14,24 +14,28 @@ function formatPhotonFeature(feature) {
   const primary = props.name || props.city || props.town || props.village || props.state;
   if (!primary) return null;
 
+  const state = props.state || props.county || '';
+  const country = props.country || '';
+
   const detailParts = [];
   if (props.city && props.city !== primary) detailParts.push(props.city);
-  if (props.state && props.state !== primary && props.state !== props.city) {
-    detailParts.push(props.state);
+  if (state && state !== primary && state !== props.city) {
+    detailParts.push(state);
   }
-  if (props.country && props.country !== primary) {
-    detailParts.push(props.country);
+  if (country && country !== primary) {
+    detailParts.push(country);
   }
 
   const subtitle = detailParts.join(', ');
-  const displayName = props.country && props.country !== primary
-    ? `${primary}, ${props.country}`
-    : primary;
+  const displayName = country && country !== primary ? `${primary}, ${country}` : primary;
 
   return {
-    name: displayName,
+    name: primary,
+    displayName,
     primary,
     subtitle,
+    state,
+    country,
     lat: Math.round(lat * 10000) / 10000,
     lng: Math.round(lng * 10000) / 10000,
   };
@@ -41,7 +45,6 @@ function formatPhotonFeature(feature) {
  * Query Photon API for city suggestions.
  * @param {string} query
  * @param {{ limit?: number, signal?: AbortSignal }} [options]
- * @returns {Promise<Array<{ name: string, primary: string, subtitle: string, lat: number, lng: number }>>}
  */
 export async function searchCities(query, { limit = 5, signal } = {}) {
   const trimmed = String(query || '').trim();
@@ -65,7 +68,6 @@ export async function searchCities(query, { limit = 5, signal } = {}) {
   const data = await response.json();
   const features = Array.isArray(data?.features) ? data.features : [];
 
-  // Deduplicate by displayName + rounded coordinates
   const seen = new Set();
   const results = [];
 
@@ -84,7 +86,7 @@ export async function searchCities(query, { limit = 5, signal } = {}) {
 /**
  * Create a debounced, abort-safe geocoder instance for a single input field.
  */
-export function createDebouncedGeocoder(delayMs = 280) {
+export function createDebouncedGeocoder(delayMs = 260) {
   let timerId = null;
   let controller = null;
 

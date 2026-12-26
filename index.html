@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Travel Wrapped — Interactive Travel Recap Studio</title>
+    <title>Travel Wrapped — 9:16 Satellite Recap Studio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -26,7 +26,7 @@
             </div>
             <div>
               <h1 class="brand-title">Travel Wrapped</h1>
-              <p class="brand-subtitle">Phase 1 · Trip Builder &amp; Map</p>
+              <p class="brand-subtitle">Satellite Reel Studio · 9:16</p>
             </div>
           </div>
 
@@ -34,7 +34,7 @@
             id="sidebar-toggle-mobile"
             class="icon-btn mobile-only"
             type="button"
-            aria-label="Toggle trip builder panel"
+            aria-label="Close trip builder panel"
             aria-expanded="true"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -46,8 +46,8 @@
         <!-- Live Mini-Summary Stats -->
         <section class="stats-strip" aria-label="Trip Summary">
           <div class="stat-card">
-            <span class="stat-label">Total Trips</span>
-            <strong id="stat-total-trips" class="stat-value">0</strong>
+            <span class="stat-label">Journeys / Legs</span>
+            <strong id="stat-total-trips" class="stat-value">0 <span>/ 0</span></strong>
           </div>
           <div class="stat-card">
             <span class="stat-label">Total Distance</span>
@@ -95,7 +95,7 @@
         <div class="sidebar-scroll">
           <section class="panel-section" aria-labelledby="form-heading">
             <div class="section-header">
-              <h2 id="form-heading" class="section-title">Add a Trip</h2>
+              <h2 id="form-heading" class="section-title">Add Trip Leg</h2>
               <button
                 id="btn-swap-cities"
                 class="text-btn"
@@ -107,6 +107,34 @@
             </div>
 
             <form id="trip-form" class="trip-form" novalidate>
+              <!-- Journey Number & Journey Title -->
+              <div class="field-row field-row-journey">
+                <div class="field-group">
+                  <label class="field-label" for="input-journey-number">Journey #</label>
+                  <input
+                    id="input-journey-number"
+                    name="journeyNumber"
+                    type="number"
+                    min="1"
+                    max="999"
+                    value="1"
+                    class="text-input"
+                    required
+                  />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="input-journey-title">Journey Title</label>
+                  <input
+                    id="input-journey-title"
+                    name="journeyTitle"
+                    type="text"
+                    class="text-input"
+                    placeholder="e.g. ARUNACHALAM"
+                    maxlength="40"
+                  />
+                </div>
+              </div>
+
               <!-- Origin Autocomplete -->
               <div class="field-group autocomplete-wrapper">
                 <label class="field-label" for="input-origin">Origin City</label>
@@ -116,7 +144,7 @@
                     name="origin"
                     type="text"
                     class="text-input"
-                    placeholder="Search city (e.g. Hyderabad, Mumbai)"
+                    placeholder="Search city (e.g. Hyderabad)"
                     autocomplete="off"
                     required
                   />
@@ -140,7 +168,7 @@
                     name="destination"
                     type="text"
                     class="text-input"
-                    placeholder="Search city (e.g. Tokyo, Bengaluru)"
+                    placeholder="Search city (e.g. Tiruvannamalai, Goa)"
                     autocomplete="off"
                     required
                   />
@@ -162,28 +190,14 @@
                   <button
                     type="button"
                     class="mode-btn is-active"
-                    data-mode="plane"
+                    data-mode="flight"
                     role="radio"
                     aria-checked="true"
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                       <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z" />
                     </svg>
-                    <span>Plane</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="mode-btn"
-                    data-mode="train"
-                    role="radio"
-                    aria-checked="false"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                      <rect x="5" y="3" width="14" height="14" rx="3" />
-                      <path d="M5 11h14M12 3v8M8 21l2-4m6 4-2-4M9 14h.01M15 14h.01" />
-                    </svg>
-                    <span>Train</span>
+                    <span>Flight</span>
                   </button>
 
                   <button
@@ -209,14 +223,28 @@
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                       <rect x="4" y="3" width="16" height="15" rx="2.5" />
-                      <path d="M4 11h16M8 18v3m8-3v3M8 14.5h.01M16 14.5h.01M4 7h16" />
+                      <path d="M4 11h16M8 18v3m8-3v3M8 14.5h.01M16.5 14.5h.01M4 7h16" />
                     </svg>
                     <span>Bus</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    data-mode="train"
+                    role="radio"
+                    aria-checked="false"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <rect x="5" y="3" width="14" height="14" rx="3" />
+                      <path d="M5 11h14M12 3v8M8 21l2-4m6 4-2-4M9 14h.01M15 14h.01" />
+                    </svg>
+                    <span>Train</span>
                   </button>
                 </div>
               </div>
 
-              <!-- Date & Optional Label -->
+              <!-- Date & Return Leg Toggle -->
               <div class="field-row">
                 <div class="field-group">
                   <label class="field-label" for="input-date">Trip Date</label>
@@ -224,22 +252,31 @@
                 </div>
 
                 <div class="field-group">
-                  <label class="field-label" for="input-label">Label / Note <span class="muted">(optional)</span></label>
-                  <input
-                    id="input-label"
-                    name="label"
-                    type="text"
-                    class="text-input"
-                    placeholder="e.g. Summer getaway"
-                    maxlength="80"
-                  />
+                  <span class="field-label">Leg Direction</span>
+                  <label class="checkbox-pill" for="input-is-return">
+                    <input id="input-is-return" name="isReturn" type="checkbox" />
+                    <span>Return leg &gt;&gt;&gt;</span>
+                  </label>
                 </div>
+              </div>
+
+              <!-- Optional Note -->
+              <div class="field-group">
+                <label class="field-label" for="input-label">Note <span class="muted">(optional)</span></label>
+                <input
+                  id="input-label"
+                  name="label"
+                  type="text"
+                  class="text-input"
+                  placeholder="e.g. Dawn road trip through the hills"
+                  maxlength="80"
+                />
               </div>
 
               <p id="form-feedback" class="form-feedback" role="alert" hidden></p>
 
               <button type="submit" class="btn btn-primary btn-full">
-                + Add Trip to Timeline
+                + Add Leg to Reel
               </button>
             </form>
           </section>
@@ -247,9 +284,9 @@
           <!-- Ordered Trip List -->
           <section class="panel-section trip-list-section" aria-labelledby="list-heading">
             <div class="section-header">
-              <h2 id="list-heading" class="section-title">Your Trips</h2>
+              <h2 id="list-heading" class="section-title">Reel Timeline</h2>
               <div class="section-actions">
-                <button id="btn-fit-bounds" class="text-btn" type="button" title="Fit map to all trips">
+                <button id="btn-fit-bounds" class="text-btn" type="button" title="Fit map to full network">
                   Fit Map
                 </button>
                 <button id="btn-clear-trips" class="text-btn text-btn-danger" type="button" hidden>
@@ -259,10 +296,9 @@
             </div>
 
             <div id="trip-list-empty" class="empty-state">
-              <p class="empty-title">No trips added yet</p>
+              <p class="empty-title">No journeys yet</p>
               <p class="empty-copy">
-                Search for an origin &amp; destination above, import a CSV/JSON file, or click
-                <strong>Load Sample Year</strong> to explore right away.
+                Add legs above, import CSV/JSON, or click <strong>Load Sample Year</strong> to preview the 9:16 satellite recap reel.
               </p>
             </div>
 
@@ -271,36 +307,150 @@
         </div>
       </aside>
 
-      <!-- Main Map Canvas -->
-      <main class="map-stage" aria-label="Interactive Travel Map">
-        <div id="map" class="map-canvas"></div>
+      <!-- Right Studio Stage: Top Controls + Centered 9:16/16:9 Reel Frame + Playback Bar -->
+      <main class="studio-stage" aria-label="Satellite Reel Preview Studio">
+        <!-- Top Studio Bar (Outside the Video Frame) -->
+        <header class="studio-topbar">
+          <div class="studio-topbar-left">
+            <button
+              id="sidebar-open-mobile"
+              class="pill-btn mobile-only"
+              type="button"
+              aria-label="Open trip builder"
+            >
+              ☰ Trips
+            </button>
 
-        <!-- Mobile Drawer Open Button -->
-        <button
-          id="sidebar-open-mobile"
-          class="floating-pill mobile-only"
-          type="button"
-          aria-label="Open trip builder"
-        >
-          ☰ Trips
-        </button>
+            <!-- Aspect Ratio Switcher: 9:16 Vertical vs 16:9 Landscape -->
+            <div id="aspect-switcher" class="segmented-control" role="group" aria-label="Canvas Aspect Ratio">
+              <button type="button" class="seg-btn is-active" data-aspect="9:16">
+                9:16 Reel
+              </button>
+              <button type="button" class="seg-btn" data-aspect="16:9">
+                16:9 Wide
+              </button>
+            </div>
 
-        <!-- Map Style Switcher -->
-        <div class="map-overlay-top-right">
-          <div id="map-theme-switcher" class="theme-switcher" role="group" aria-label="Map Style">
-            <button type="button" class="theme-btn is-active" data-theme="dark">Dark</button>
-            <button type="button" class="theme-btn" data-theme="light">Light</button>
-            <button type="button" class="theme-btn" data-theme="positron">Positron</button>
+            <span id="frame-resolution-badge" class="resolution-badge">1080 × 1920</span>
+          </div>
+
+          <div class="studio-topbar-right">
+            <!-- Mode Legend -->
+            <div class="legend-inline" aria-label="Mode Color Key">
+              <span class="legend-item"><i class="dot dot-flight"></i>Flight</span>
+              <span class="legend-item"><i class="dot dot-car"></i>Car</span>
+              <span class="legend-item"><i class="dot dot-bus"></i>Bus</span>
+              <span class="legend-item"><i class="dot dot-train"></i>Train</span>
+            </div>
+
+            <!-- Map Style Switcher -->
+            <div id="map-theme-switcher" class="segmented-control" role="group" aria-label="Map Style">
+              <button type="button" class="seg-btn is-active" data-theme="satellite">Satellite</button>
+              <button type="button" class="seg-btn" data-theme="dark">Dark</button>
+              <button type="button" class="seg-btn" data-theme="light">Light</button>
+              <button type="button" class="seg-btn" data-theme="positron">Positron</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Centered Aspect-Locked Viewport -->
+        <div class="reel-viewport">
+          <div id="reel-frame" class="reel-frame" data-aspect="9:16">
+            <!-- MapLibre Satellite Canvas -->
+            <div id="map" class="map-canvas"></div>
+
+            <!-- Subtle Dark Vignette Overlay (Boosts Neon Route Contrast) -->
+            <div class="reel-vignette" aria-hidden="true"></div>
+
+            <!-- In-Frame HUD: Top Dark Glass Card -->
+            <div id="hud-top-card" class="hud-top-card is-hidden" aria-live="polite">
+              <div id="hud-top-active" class="hud-top-active">
+                <div id="hud-journey-eyebrow" class="hud-eyebrow">JOURNEY 1 / 4 · ARUNACHALAM</div>
+                <div id="hud-mode-line" class="hud-mode-line">CAR</div>
+                <div id="hud-route-headline" class="hud-route-headline">Hyderabad to Arunachalam</div>
+              </div>
+
+              <div id="hud-top-finale" class="hud-top-finale" hidden>
+                <div id="hud-finale-title" class="hud-finale-title">2026 Recap</div>
+                <div id="hud-finale-distance" class="hud-finale-distance">0 km</div>
+              </div>
+            </div>
+
+            <!-- In-Frame HUD: Bottom Live Odometer -->
+            <div id="hud-odometer" class="hud-odometer is-hidden" aria-live="off">
+              <div id="hud-odometer-value" class="hud-odometer-value">0 km</div>
+              <div class="hud-odometer-sub">TRAVELLED (approx)</div>
+            </div>
+
+            <!-- In-Frame HUD: Bottom 3-Column Finale Summary Bar -->
+            <div id="hud-finale-summary" class="hud-finale-summary" aria-label="Year Recap Summary">
+              <div class="finale-stat">
+                <strong id="hud-summary-states" class="finale-stat-value">0</strong>
+                <span class="finale-stat-label">States / Regions</span>
+              </div>
+              <div class="finale-divider" aria-hidden="true"></div>
+              <div class="finale-stat">
+                <strong id="hud-summary-places" class="finale-stat-value">0</strong>
+                <span class="finale-stat-label">Places</span>
+              </div>
+              <div class="finale-divider" aria-hidden="true"></div>
+              <div class="finale-stat">
+                <strong id="hud-summary-journeys" class="finale-stat-value">0</strong>
+                <span class="finale-stat-label">Journeys</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Legend Pill (Bottom Left) -->
-        <div class="map-legend" aria-label="Transport Mode Legend">
-          <span class="legend-item"><i class="dot dot-plane"></i>Plane</span>
-          <span class="legend-item"><i class="dot dot-train"></i>Train</span>
-          <span class="legend-item"><i class="dot dot-car"></i>Car</span>
-          <span class="legend-item"><i class="dot dot-bus"></i>Bus</span>
-        </div>
+        <!-- Bottom Playback Controls Bar (Outside the Video Frame) -->
+        <footer class="playback-bar" aria-label="Reel Playback Controls">
+          <div class="playback-actions">
+            <button id="btn-play-pause" class="btn btn-play" type="button" disabled>
+              <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6,4 20,12 6,20" />
+              </svg>
+              <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+                <rect x="6" y="4" width="4.5" height="16" rx="1" />
+                <rect x="13.5" y="4" width="4.5" height="16" rx="1" />
+              </svg>
+              <span id="label-play-pause">Play Reel</span>
+            </button>
+
+            <button id="btn-replay" class="icon-btn" type="button" title="Restart reel" aria-label="Restart reel" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="playback-scrubber-wrap">
+            <input
+              id="reel-scrubber"
+              class="reel-scrubber"
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Reel timeline scrubber"
+              disabled
+            />
+            <span id="playback-status-text" class="playback-status-text">Load trips to play</span>
+          </div>
+
+          <div class="playback-right">
+            <div id="speed-switcher" class="segmented-control segmented-compact" role="group" aria-label="Playback Speed">
+              <button type="button" class="seg-btn" data-speed="0.75">0.75×</button>
+              <button type="button" class="seg-btn is-active" data-speed="1">1×</button>
+              <button type="button" class="seg-btn" data-speed="1.5">1.5×</button>
+              <button type="button" class="seg-btn" data-speed="2">2×</button>
+            </div>
+
+            <button id="btn-finale" class="btn btn-secondary btn-compact" type="button" title="Preview Finale Zoom-Out" disabled>
+              ✦ Finale
+            </button>
+          </div>
+        </footer>
 
         <!-- Toast Notifications -->
         <div id="toast-container" class="toast-container" aria-live="polite"></div>

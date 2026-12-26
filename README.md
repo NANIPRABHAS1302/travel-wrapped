@@ -1,32 +1,32 @@
 # Travel Wrapped
 
-A **Spotify Wrapped–style** animated travel recap studio built on an interactive MapLibre GL map. Log your Car, Bus, Train, and Plane trips, import CSV/JSON travel logs, visualize your year on dark/light vector maps, and (in upcoming phases) play cinematic route animations and export shareable recap videos right from your browser.
+A **9:16 vertical satellite-map travel recap reel studio** inspired by Spotify Wrapped. Log your multi-leg journeys across **Flight**, **Car**, **Bus**, and **Train**, watch animated top-down vehicles trace glowing persistent trails over Esri Satellite Terrain with live HUD cards and an odometer, and finish with a cinematic zoom-out year-in-review finale.
 
 ---
 
-## Tech Stack
+## Features
 
-- **Build Tool:** Vite (Vanilla JavaScript, ES Modules)
-- **Map Engine:** `maplibre-gl` (with `preserveDrawingBuffer: true` for future client-side video capture)
-- **Map Styles:** OpenFreeMap (`dark` with automatic Carto Dark Matter fallback, `liberty`, `positron`) — no API key required
-- **Geospatial Math:** `@turf/turf` (great-circle geodesic distance & preview arcs)
-- **CSV Parsing:** `papaparse`
-- **City Geocoding:** Photon API (`photon.komoot.io`)
+- **9:16 Vertical & 16:9 Landscape Studio Stage:** Aspect-locked preview frame (`1080×1920` / `1920×1080` scaled cleanly to your viewport) with `preserveDrawingBuffer: true` ready for client-side video export.
+- **Satellite Terrain Base Map:** Esri World Imagery raster tiles with clean reference boundaries and dark vignette contrast overlay (plus `Dark`, `Light`, and `Positron` vector themes).
+- **Multi-Modal Dual-Layer Neon Trails:**
+  - **Flight (`#FBBF24` Gold):** Curved great-circle / Bezier flight arcs
+  - **Car (`#84CC16` Lime Green):** Real driving geometry via OSRM public API (cached + curved fallback)
+  - **Bus (`#EC4899` Pink/Magenta):** Real driving geometry via OSRM public API (cached + curved fallback)
+  - **Train (`#38BDF8` Cyan):** Smooth curved rail splines
+- **Animated Top-Down Vehicles & City Pills:** Custom top-down SVG icons (`plane.svg`, `car.svg`, `bus.svg`, `train.svg`) rotated smoothly along Turf bearings, with popping white-dot + dark rounded city pill markers.
+- **In-Frame Reel HUD & Finale Sequence:** Top dark glass journey card, continuous live odometer (`TRAVELLED (approx)`), and an automatic zoom-out `{year} Recap` finale with a 3-column **States / Regions · Places · Journeys** summary bar.
 
 ---
 
 ## Local Development
 
-### Prerequisites
-- Node.js 18+ and npm
-
-### Run Locally
 ```bash
 npm install
 npm run dev
 ```
 
-### Build for Production
+Build for production:
+
 ```bash
 npm run build
 npm run preview
@@ -36,24 +36,16 @@ npm run preview
 
 ## CSV Import Format
 
-When importing a `.csv` file, include the following columns:
-
 ```csv
-origin,origin_lat,origin_lng,destination,dest_lat,dest_lng,mode,date,label
-Hyderabad,17.385,78.4867,Bengaluru,12.9716,77.5946,bus,2026-01-18,Tech summit
-Mumbai,19.076,72.8777,Tokyo,35.6762,139.6503,plane,2026-08-22,Summer escape
+journey_number,journey_title,origin,origin_state,origin_lat,origin_lng,destination,dest_state,dest_lat,dest_lng,mode,is_return,date,label
+1,ARUNACHALAM,Hyderabad,Telangana,17.385,78.4867,Arunachalam,Tamil Nadu,12.2253,79.0747,car,false,2026-01-18,Dawn road trip
+1,ARUNACHALAM,Arunachalam,Tamil Nadu,12.2253,79.0747,Hyderabad,Telangana,17.385,78.4867,car,true,2026-01-21,Drive home
 ```
 
-Supported modes: `car`, `bus`, `train`, `plane`.
+Supported modes: `flight` (or `plane`), `car`, `bus`, `train`.
 
 ---
 
-## Phased Roadmap
+## Roadmap
 
-See [ROADMAP.md](./ROADMAP.md) for the complete interactive checklist across all 5 phases:
-
-1. **Phase 1 — Repo Scaffold, Interactive Map & Trip Builder** *(Completed)*
-2. **Phase 2 — Mode-Aware Route Geometry** *(Great-circle flight arcs + road/rail geometry)*
-3. **Phase 3 — Cinematic Playback Engine** *(Animated vehicle markers, dynamic camera tracking & playback controls)*
-4. **Phase 4 — Spotify Wrapped Story Cards & Analytics** *(Year-in-review stats, top destinations, CO₂ & mode breakdown)*
-5. **Phase 5 — Client-Side Video Export** *(Canvas/WebM/MP4 recording & vertical/landscape aspect ratios)*
+See [ROADMAP.md](./ROADMAP.md) for the full 5-phase tracker.

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <filter id="glow-car" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Top-down car pointing North (0 deg) -->
+  <g filter="url(#glow-car)">
+    <!-- Headlight beams -->
+    <path d="M23 11 L19 4 L27 9 Z" fill="#ECFCCB" opacity="0.65" />
+    <path d="M41 11 L45 4 L37 9 Z" fill="#ECFCCB" opacity="0.65" />
+    <!-- Wheels -->
+    <rect x="17" y="16" width="3.5" height="9" rx="1.5" fill="#0F172A" />
+    <rect x="43.5" y="16" width="3.5" height="9" rx="1.5" fill="#0F172A" />
+    <rect x="17" y="40" width="3.5" height="9" rx="1.5" fill="#0F172A" />
+    <rect x="43.5" y="40" width="3.5" height="9" rx="1.5" fill="#0F172A" />
+    <!-- Car Body -->
+    <rect x="19.5" y="10" width="25" height="44" rx="9" fill="#84CC16" stroke="#0F172A" stroke-width="1.8" />
+    <!-- Roof -->
+    <rect x="23" y="22" width="18" height="20" rx="5" fill="#D9F99D" stroke="#0F172A" stroke-width="1.2" />
+    <!-- Front windshield -->
+    <path d="M23 22 Q32 17.5 41 22 L39.5 26 Q32 23.5 24.5 26 Z" fill="#0F172A" />
+    <!-- Rear window -->
+    <path d="M24.5 40 Q32 42 39.5 40 L40.5 44.5 Q32 46.5 23.5 44.5 Z" fill="#0F172A" />
+    <!-- Headlights -->
+    <rect x="22" y="11" width="5" height="2.4" rx="1.2" fill="#FEF9C3" />
+    <rect x="37" y="11" width="5" height="2.4" rx="1.2" fill="#FEF9C3" />
+    <!-- Taillights -->
+    <rect x="22.5" y="51" width="5" height="2" rx="1" fill="#F43F5E" />
+    <rect x="36.5" y="51" width="5" height="2" rx="1" fill="#F43F5E" />
+  </g>
+</svg>

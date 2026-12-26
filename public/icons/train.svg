@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <filter id="glow-train" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Top-down bullet/express train pointing North (0 deg) -->
+  <g filter="url(#glow-train)">
+    <!-- Aerodynamic nose & body -->
+    <path d="M32 5 C38 5 42.5 11 42.5 18 L42.5 53 C42.5 56.5 39.8 59 36.5 59 L27.5 59 C24.2 59 21.5 56.5 21.5 53 L21.5 18 C21.5 11 26 5 32 5 Z" fill="#38BDF8" stroke="#0F172A" stroke-width="1.8" />
+    <!-- Nose stripe -->
+    <path d="M25.5 17 C27 11 30 8 32 8 C34 8 37 11 38.5 17 Z" fill="#E0F2FE" />
+    <!-- Cab windshield -->
+    <path d="M24.5 17.5 Q32 13.5 39.5 17.5 L38.5 22.5 Q32 20 25.5 22.5 Z" fill="#0F172A" />
+    <!-- Roof detail / pantograph & coach vents -->
+    <rect x="26" y="26" width="12" height="12" rx="2.5" fill="#E0F2FE" stroke="#0F172A" stroke-width="1.1" />
+    <line x1="27" y1="32" x2="37" y2="32" stroke="#0F172A" stroke-width="1.4" />
+    <rect x="26.5" y="42" width="11" height="11" rx="2.5" fill="#BAE6FD" stroke="#0F172A" stroke-width="1.1" />
+    <!-- Headlight -->
+    <circle cx="32" cy="9.5" r="2" fill="#FEF9C3" />
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <filter id="glow-plane" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Top-down aircraft pointing North (0 deg) -->
+  <g filter="url(#glow-plane)">
+    <!-- Main Wings -->
+    <path d="M32 21 L57 35 L57 39.5 L35.5 32.5 L34.5 46 L44 53 L44 56.5 L32 53 L20 56.5 L20 53 L29.5 46 L28.5 32.5 L7 39.5 L7 35 Z" fill="#FBBF24" stroke="#0F172A" stroke-width="1.6" stroke-linejoin="round" />
+    <!-- Fuselage -->
+    <path d="M32 6 C35.2 6 36.2 12 36.2 19 L35.2 49 C35.2 53.5 33.6 57.5 32 58.5 C30.4 57.5 28.8 53.5 28.8 49 L27.8 19 C27.8 12 28.8 6 32 6 Z" fill="#FFFBEB" stroke="#0F172A" stroke-width="1.6" />
+    <!-- Cockpit windshield -->
+    <path d="M29.6 15.5 Q32 13 34.4 15.5 L33.8 18.2 Q32 16.8 30.2 18.2 Z" fill="#0F172A" />
+    <!-- Engine pods -->
+    <rect x="20.5" y="25" width="3.2" height="7" rx="1.6" fill="#F59E0B" stroke="#0F172A" stroke-width="1" />
+    <rect x="40.3" y="25" width="3.2" height="7" rx="1.6" fill="#F59E0B" stroke="#0F172A" stroke-width="1" />
+  </g>
+</svg>

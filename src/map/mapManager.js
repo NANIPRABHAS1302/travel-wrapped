@@ -1,14 +1,82 @@
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { greatCircle, point } from '@turf/turf';
-import { TRANSPORT_MODES } from '../trips/tripStore.js';
+import { getShortCityName, TRANSPORT_MODES } from '../trips/tripStore.js';
 
-const THEME_STORAGE_KEY = 'travel-wrapped:map-theme:v1';
-const ROUTE_SOURCE_ID = 'trips-preview-routes';
-const ROUTE_GLOW_LAYER_ID = 'trips-preview-routes-glow';
-const ROUTE_LINE_LAYER_ID = 'trips-preview-routes-line';
+const THEME_STORAGE_KEY = 'travel-wrapped:map-theme:v2';
+
+const COMPLETED_SOURCE_ID = 'tw-completed-routes';
+const COMPLETED_GLOW_OUTER_ID = 'tw-completed-glow-outer';
+const COMPLETED_GLOW_INNER_ID = 'tw-completed-glow-inner';
+const COMPLETED_CORE_ID = 'tw-completed-core';
+
+const ACTIVE_SOURCE_ID = 'tw-active-route';
+const ACTIVE_GLOW_OUTER_ID = 'tw-active-glow-outer';
+const ACTIVE_GLOW_INNER_ID = 'tw-active-glow-inner';
+const ACTIVE_CORE_ID = 'tw-active-core';
+
+/**
+ * Esri World Imagery satellite terrain style with subtle dark grading and crisp reference boundaries.
+ */
+function buildSatelliteTerrainStyle() {
+  return {
+    version: 8,
+    name: 'Satellite Terrain',
+    sources: {
+      'esri-world-imagery': {
+        type: 'raster',
+        tiles: [
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        ],
+        tileSize: 256,
+        maxzoom: 18,
+        attribution: 'Tiles &copy; Esri &mdash; Esri, Maxar, Earthstar Geographics',
+      },
+      'esri-boundaries': {
+        type: 'raster',
+        tiles: [
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        ],
+        tileSize: 256,
+        maxzoom: 18,
+      },
+    },
+    layers: [
+      {
+        id: 'bg-deep-space',
+        type: 'background',
+        paint: {
+          'background-color': '#060a12',
+        },
+      },
+      {
+        id: 'esri-imagery-layer',
+        type: 'raster',
+        source: 'esri-world-imagery',
+        paint: {
+          'raster-brightness-min': 0.0,
+          'raster-brightness-max': 0.78,
+          'raster-contrast': 0.14,
+          'raster-saturation': -0.06,
+        },
+      },
+      {
+        id: 'esri-boundaries-layer',
+        type: 'raster',
+        source: 'esri-boundaries',
+        paint: {
+          'raster-opacity': 0.36,
+        },
+      },
+    ],
+  };
+}
 
 export const MAP_THEMES = {
+  satellite: {
+    id: 'satellite',
+    label: 'Satellite',
+    inlineStyle: buildSatelliteTerrainStyle,
+  },
   dark: {
     id: 'dark',
     label: 'Dark',
@@ -29,75 +97,26 @@ export const MAP_THEMES = {
   },
 };
 
-/**
- * Verify whether a remote MapLibre style URL responds with HTTP 2xx; otherwise return fallbackUrl.
- */
-async function resolveStyleUrl(themeKey) {
-  const theme = MAP_THEMES[themeKey] || MAP_THEMES.dark;
+const EMPTY_FC = { type: 'FeatureCollection', features: [] };
+
+async function resolveStyleDefinition(themeKey) {
+  const theme = MAP_THEMES[themeKey] || MAP_THEMES.satellite;
+  if (typeof theme.inlineStyle === 'function') {
+    return theme.inlineStyle();
+  }
   try {
     const res = await fetch(theme.url, { method: 'GET' });
     if (res.ok) return theme.url;
   } catch {
-    // Fall through to fallback style
+    // Fall back cleanly
   }
   return theme.fallbackUrl;
 }
 
-/**
- * Build GeoJSON FeatureCollection of subtle great-circle preview lines for all trips.
- */
-function buildPreviewRoutesGeoJson(trips) {
-  const features = [];
-
-  for (const trip of trips) {
-    const from = point([trip.origin.lng, trip.origin.lat]);
-    const to = point([trip.destination.lng, trip.destination.lat]);
-    const modeInfo = TRANSPORT_MODES[trip.mode] || TRANSPORT_MODES.plane;
-
-    // Guard identical coordinates
-    const samePoint =
-      Math.abs(trip.origin.lat - trip.destination.lat) < 0.0001 &&
-      Math.abs(trip.origin.lng - trip.destination.lng) < 0.0001;
-    if (samePoint) continue;
-
-    try {
-      const arc = greatCircle(from, to, {
-        npoints: 48,
-        properties: {
-          id: trip.id,
-          mode: trip.mode,
-          color: modeInfo.color,
-        },
-      });
-      features.push(arc);
-    } catch {
-      features.push({
-        type: 'Feature',
-        properties: {
-          id: trip.id,
-          mode: trip.mode,
-          color: modeInfo.color,
-        },
-        geometry: {
-          type: 'LineString',
-          coordinates: [
-            [trip.origin.lng, trip.origin.lat],
-            [trip.destination.lng, trip.destination.lat],
-          ],
-        },
-      });
-    }
-  }
-
-  return {
-    type: 'FeatureCollection',
-    features,
-  };
+function makeCityKey(city) {
+  return `${Number(city.lat).toFixed(2)},${Number(city.lng).toFixed(2)}`;
 }
 
-/**
- * Escape HTML for safe popup rendering.
- */
 function escapeHtml(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -107,16 +126,26 @@ function escapeHtml(str) {
 }
 
 /**
- * Manages the MapLibre GL instance, theme switching, markers, preview arcs, and bounds fitting.
+ * Manages MapLibre GL canvas, Satellite/Vector themes, dual-layer neon routes,
+ * animated top-down SVG vehicle marker, city pill markers, and smooth camera movement.
  */
 export class MapManager {
   constructor(containerId) {
     this.containerId = containerId;
     this.map = null;
-    this.markers = [];
-    this.currentTrips = [];
-    this.currentTheme = this.#getSavedTheme();
     this.styleReady = false;
+    this.currentTheme = this.#getSavedTheme();
+
+    this.completedGeoJson = EMPTY_FC;
+    this.activeGeoJson = EMPTY_FC;
+
+    this.cityMarkers = new Map();
+    this.vehicleMarker = null;
+    this.vehicleEl = null;
+    this.vehicleImg = null;
+    this.vehicleMode = null;
+
+    this.resizeObserver = null;
   }
 
   #getSavedTheme() {
@@ -124,43 +153,48 @@ export class MapManager {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
       if (saved && MAP_THEMES[saved]) return saved;
     } catch {
-      // Ignore storage errors
+      // Ignore
     }
-    return 'dark';
+    return 'satellite';
   }
 
   async init() {
-    const styleUrl = await resolveStyleUrl(this.currentTheme);
+    const styleDef = await resolveStyleDefinition(this.currentTheme);
 
     this.map = new maplibregl.Map({
       container: this.containerId,
-      style: styleUrl,
-      center: [78.9629, 20.5937], // Default balanced view centered near India/Eurasia
-      zoom: 3.5,
+      style: styleDef,
+      center: [78.4867, 17.385],
+      zoom: 4.5,
       antialias: true,
       // CRITICAL: Required for Phase 5 client-side canvas video recording
       preserveDrawingBuffer: true,
-      attributionControl: true,
+      attributionControl: false,
     });
 
-    this.map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'bottom-right');
+    this.map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 
     this.map.on('style.load', () => {
       this.styleReady = true;
-      this.#ensurePreviewRouteLayers();
-      this.#updatePreviewRouteSource();
+      this.#ensureNeonRouteLayers();
+      this.#flushRouteSources();
     });
 
-    // If a primary style triggers a runtime tile/style failure, recover cleanly
-    this.map.on('error', (evt) => {
-      if (evt?.error?.status === 404 && this.currentTheme === 'dark') {
-        const currentStyle = this.map?.getStyle?.();
-        if (!currentStyle) {
-          this.map.setStyle(MAP_THEMES.dark.fallbackUrl);
-        }
-      }
-    });
+    // Keep MapLibre synced whenever the 9:16 / 16:9 reel frame resizes
+    const container = document.getElementById(this.containerId);
+    if (container && typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => {
+        if (this.map) this.map.resize();
+      });
+      this.resizeObserver.observe(container);
+    }
 
+    this.#createVehicleMarker();
+
+    return this.map;
+  }
+
+  getMap() {
     return this.map;
   }
 
@@ -174,201 +208,323 @@ export class MapManager {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, themeKey);
     } catch {
-      // Ignore storage errors
+      // Ignore
     }
 
     this.styleReady = false;
-    const styleUrl = await resolveStyleUrl(themeKey);
-    this.map.setStyle(styleUrl);
+    const styleDef = await resolveStyleDefinition(themeKey);
+    this.map.setStyle(styleDef);
     return this.currentTheme;
   }
 
-  #ensurePreviewRouteLayers() {
+  resize() {
+    if (this.map) this.map.resize();
+  }
+
+  #ensureNeonRouteLayers() {
     if (!this.map) return;
 
-    if (!this.map.getSource(ROUTE_SOURCE_ID)) {
-      this.map.addSource(ROUTE_SOURCE_ID, {
+    // 1. Persistent completed trails source + dual-layer neon glow
+    if (!this.map.getSource(COMPLETED_SOURCE_ID)) {
+      this.map.addSource(COMPLETED_SOURCE_ID, {
         type: 'geojson',
-        data: buildPreviewRoutesGeoJson(this.currentTrips),
+        data: this.completedGeoJson,
       });
     }
 
-    if (!this.map.getLayer(ROUTE_GLOW_LAYER_ID)) {
+    if (!this.map.getLayer(COMPLETED_GLOW_OUTER_ID)) {
       this.map.addLayer({
-        id: ROUTE_GLOW_LAYER_ID,
+        id: COMPLETED_GLOW_OUTER_ID,
         type: 'line',
-        source: ROUTE_SOURCE_ID,
-        layout: {
-          'line-cap': 'round',
-          'line-join': 'round',
-        },
+        source: COMPLETED_SOURCE_ID,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
           'line-color': ['get', 'color'],
-          'line-width': 6,
-          'line-opacity': 0.16,
-          'line-blur': 3,
+          'line-width': 13,
+          'line-opacity': 0.24,
+          'line-blur': 7,
         },
       });
     }
 
-    if (!this.map.getLayer(ROUTE_LINE_LAYER_ID)) {
+    if (!this.map.getLayer(COMPLETED_GLOW_INNER_ID)) {
       this.map.addLayer({
-        id: ROUTE_LINE_LAYER_ID,
+        id: COMPLETED_GLOW_INNER_ID,
         type: 'line',
-        source: ROUTE_SOURCE_ID,
-        layout: {
-          'line-cap': 'round',
-          'line-join': 'round',
-        },
+        source: COMPLETED_SOURCE_ID,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
           'line-color': ['get', 'color'],
-          'line-width': 2.2,
-          'line-opacity': 0.85,
-          'line-dasharray': [2.5, 2],
+          'line-width': 5.5,
+          'line-opacity': 0.45,
+          'line-blur': 1.8,
+        },
+      });
+    }
+
+    if (!this.map.getLayer(COMPLETED_CORE_ID)) {
+      this.map.addLayer({
+        id: COMPLETED_CORE_ID,
+        type: 'line',
+        source: COMPLETED_SOURCE_ID,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': ['get', 'color'],
+          'line-width': 2.6,
+          'line-opacity': 0.96,
+        },
+      });
+    }
+
+    // 2. Active animating leg source + brighter neon glow
+    if (!this.map.getSource(ACTIVE_SOURCE_ID)) {
+      this.map.addSource(ACTIVE_SOURCE_ID, {
+        type: 'geojson',
+        data: this.activeGeoJson,
+      });
+    }
+
+    if (!this.map.getLayer(ACTIVE_GLOW_OUTER_ID)) {
+      this.map.addLayer({
+        id: ACTIVE_GLOW_OUTER_ID,
+        type: 'line',
+        source: ACTIVE_SOURCE_ID,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': ['get', 'color'],
+          'line-width': 15,
+          'line-opacity': 0.34,
+          'line-blur': 8,
+        },
+      });
+    }
+
+    if (!this.map.getLayer(ACTIVE_GLOW_INNER_ID)) {
+      this.map.addLayer({
+        id: ACTIVE_GLOW_INNER_ID,
+        type: 'line',
+        source: ACTIVE_SOURCE_ID,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': ['get', 'color'],
+          'line-width': 6.5,
+          'line-opacity': 0.62,
+          'line-blur': 2,
+        },
+      });
+    }
+
+    if (!this.map.getLayer(ACTIVE_CORE_ID)) {
+      this.map.addLayer({
+        id: ACTIVE_CORE_ID,
+        type: 'line',
+        source: ACTIVE_SOURCE_ID,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': ['get', 'color'],
+          'line-width': 3.2,
+          'line-opacity': 1.0,
         },
       });
     }
   }
 
-  #updatePreviewRouteSource() {
+  #flushRouteSources() {
     if (!this.map || !this.styleReady) return;
-    const source = this.map.getSource(ROUTE_SOURCE_ID);
-    if (source) {
-      source.setData(buildPreviewRoutesGeoJson(this.currentTrips));
-    }
-  }
-
-  #clearMarkers() {
-    for (const marker of this.markers) {
-      marker.remove();
-    }
-    this.markers = [];
+    const completedSrc = this.map.getSource(COMPLETED_SOURCE_ID);
+    if (completedSrc) completedSrc.setData(this.completedGeoJson);
+    const activeSrc = this.map.getSource(ACTIVE_SOURCE_ID);
+    if (activeSrc) activeSrc.setData(this.activeGeoJson);
   }
 
   /**
-   * Sync markers and preview arcs whenever trips change, and optionally fit bounds.
+   * Update persistent completed trails on the map.
    */
-  syncTrips(trips, { fitBounds = true } = {}) {
-    this.currentTrips = Array.isArray(trips) ? trips : [];
-    if (!this.map) return;
-
-    this.#clearMarkers();
-    this.#updatePreviewRouteSource();
-
-    // Aggregate unique cities by rounded coordinates so hub cities show one clean marker
-    const cityMap = new Map();
-
-    const registerStop = (city, role, trip) => {
-      const key = `${city.lat.toFixed(3)},${city.lng.toFixed(3)}`;
-      if (!cityMap.has(key)) {
-        cityMap.set(key, {
-          name: city.name,
-          lat: city.lat,
-          lng: city.lng,
-          roles: new Set(),
-          modes: new Set(),
-          trips: [],
-        });
-      }
-      const entry = cityMap.get(key);
-      entry.roles.add(role);
-      entry.modes.add(trip.mode);
-      entry.trips.push({
-        route: `${trip.origin.name.split(',')[0]} → ${trip.destination.name.split(',')[0]}`,
-        mode: trip.mode,
-        date: trip.date,
-        distanceKm: trip.distanceKm,
-      });
+  setCompletedRoutes(features) {
+    this.completedGeoJson = {
+      type: 'FeatureCollection',
+      features: Array.isArray(features) ? features : [],
     };
+    this.#flushRouteSources();
+  }
 
-    for (const trip of this.currentTrips) {
-      registerStop(trip.origin, 'origin', trip);
-      registerStop(trip.destination, 'destination', trip);
+  /**
+   * Update the currently animating partial route trail.
+   */
+  setActiveRoute(featureOrNull) {
+    this.activeGeoJson = {
+      type: 'FeatureCollection',
+      features: featureOrNull ? [featureOrNull] : [],
+    };
+    this.#flushRouteSources();
+  }
+
+  #createVehicleMarker() {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'vehicle-marker';
+    wrapper.style.display = 'none';
+
+    const rot = document.createElement('div');
+    rot.className = 'vehicle-rotator';
+
+    const img = document.createElement('img');
+    img.className = 'vehicle-svg';
+    img.alt = '';
+    img.draggable = false;
+    img.src = TRANSPORT_MODES.flight.iconUrl;
+
+    rot.appendChild(img);
+    wrapper.appendChild(rot);
+
+    this.vehicleEl = wrapper;
+    this.vehicleRotator = rot;
+    this.vehicleImg = img;
+    this.vehicleMode = 'flight';
+
+    this.vehicleMarker = new maplibregl.Marker({
+      element: wrapper,
+      anchor: 'center',
+    })
+      .setLngLat([78.4867, 17.385])
+      .addTo(this.map);
+  }
+
+  /**
+   * Position and rotate the top-down SVG vehicle icon along the active leg.
+   */
+  setVehicleState({ visible, lng, lat, bearingDeg = 0, mode = 'flight' }) {
+    if (!this.vehicleMarker || !this.vehicleEl) return;
+
+    if (!visible) {
+      this.vehicleEl.style.display = 'none';
+      return;
     }
 
-    for (const stop of cityMap.values()) {
-      const isHub = stop.roles.has('origin') && stop.roles.has('destination');
-      const roleClass = isHub
-        ? 'map-pin-hub'
-        : stop.roles.has('origin')
-          ? 'map-pin-origin'
-          : 'map-pin-destination';
-
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.className = `map-pin ${roleClass}`;
-      el.setAttribute('aria-label', stop.name);
-
-      const primaryMode = [...stop.modes][0];
-      const accentColor = TRANSPORT_MODES[primaryMode]?.color || '#38bdf8';
-      el.style.setProperty('--pin-accent', accentColor);
-      el.innerHTML = `<span class="map-pin-core"></span>`;
-
-      const tripLines = stop.trips
-        .slice(0, 4)
-        .map((t) => {
-          const modeMeta = TRANSPORT_MODES[t.mode] || TRANSPORT_MODES.plane;
-          return `
-            <div class="popup-trip-row">
-              <span class="popup-mode-dot" style="background:${modeMeta.color}"></span>
-              <span>${escapeHtml(t.route)}</span>
-              <span class="popup-km">${t.distanceKm.toLocaleString()} km</span>
-            </div>
-          `;
-        })
-        .join('');
-
-      const moreCount = stop.trips.length > 4 ? `<div class="popup-more">+${stop.trips.length - 4} more</div>` : '';
-      const roleLabel = isHub ? 'Origin & Destination' : stop.roles.has('origin') ? 'Origin' : 'Destination';
-
-      const popup = new maplibregl.Popup({
-        offset: 16,
-        closeButton: false,
-        className: 'tw-map-popup',
-      }).setHTML(`
-        <div class="popup-content">
-          <div class="popup-header">
-            <strong>${escapeHtml(stop.name)}</strong>
-            <span class="popup-role">${roleLabel}</span>
-          </div>
-          <div class="popup-trips">${tripLines}${moreCount}</div>
-        </div>
-      `);
-
-      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
-        .setLngLat([stop.lng, stop.lat])
-        .setPopup(popup)
-        .addTo(this.map);
-
-      this.markers.push(marker);
+    const modeMeta = TRANSPORT_MODES[mode] || TRANSPORT_MODES.flight;
+    if (this.vehicleMode !== modeMeta.id) {
+      this.vehicleMode = modeMeta.id;
+      this.vehicleImg.src = modeMeta.iconUrl;
+      this.vehicleEl.style.setProperty('--vehicle-glow', modeMeta.color);
     }
 
-    if (fitBounds && this.currentTrips.length > 0) {
-      this.fitToTrips(this.currentTrips);
+    this.vehicleEl.style.display = 'flex';
+    this.vehicleMarker.setLngLat([lng, lat]);
+    this.vehicleRotator.style.transform = `rotate(${bearingDeg.toFixed(1)}deg)`;
+  }
+
+  /**
+   * Remove all city pill markers.
+   */
+  clearCityPills() {
+    for (const entry of this.cityMarkers.values()) {
+      entry.marker.remove();
+    }
+    this.cityMarkers.clear();
+  }
+
+  /**
+   * Pop in a white dot + dark rounded pill label for a city (or pulse if already present).
+   */
+  showCityPill(city, { animate = true } = {}) {
+    if (!this.map || !city) return;
+    const key = makeCityKey(city);
+
+    if (this.cityMarkers.has(key)) {
+      if (animate) {
+        const { el } = this.cityMarkers.get(key);
+        el.classList.remove('is-pulsing');
+        // Trigger CSS animation restart cleanly
+        void el.offsetWidth;
+        el.classList.add('is-pulsing');
+      }
+      return;
+    }
+
+    const shortName = getShortCityName(city.name);
+    const el = document.createElement('div');
+    el.className = `city-pill-marker ${animate ? 'is-popping' : ''}`;
+    el.innerHTML = `
+      <span class="city-pill-dot"></span>
+      <span class="city-pill-label">${escapeHtml(shortName)}</span>
+    `;
+
+    const marker = new maplibregl.Marker({
+      element: el,
+      anchor: 'center',
+    })
+      .setLngLat([city.lng, city.lat])
+      .addTo(this.map);
+
+    this.cityMarkers.set(key, { marker, el, city });
+  }
+
+  /**
+   * Show all unique city pills across a list of trips (used in overview and finale).
+   */
+  showAllCityPills(trips, { animate = false } = {}) {
+    this.clearCityPills();
+    for (const trip of trips || []) {
+      this.showCityPill(trip.origin, { animate });
+      this.showCityPill(trip.destination, { animate });
     }
   }
 
   /**
-   * Smoothly fit map bounds to encompass all trips.
+   * Direct camera update used by damped 60fps vehicle tracking.
    */
-  fitToTrips(trips = this.currentTrips) {
-    if (!this.map || !trips || trips.length === 0) return;
+  setCamera({ lng, lat, zoom }) {
+    if (!this.map) return;
+    this.map.jumpTo({
+      center: [lng, lat],
+      zoom,
+    });
+  }
+
+  getCamera() {
+    if (!this.map) return { lng: 78.4867, lat: 17.385, zoom: 5 };
+    const c = this.map.getCenter();
+    return {
+      lng: c.lng,
+      lat: c.lat,
+      zoom: this.map.getZoom(),
+    };
+  }
+
+  /**
+   * Smoothly fit bounds to all resolved routes or trips with generous HUD-safe padding.
+   */
+  fitToRoutes(routes, { duration = 1200, padding = null, maxZoom = 7.5 } = {}) {
+    if (!this.map || !routes || routes.length === 0) return;
 
     const bounds = new maplibregl.LngLatBounds();
-    for (const trip of trips) {
-      bounds.extend([trip.origin.lng, trip.origin.lat]);
-      bounds.extend([trip.destination.lng, trip.destination.lat]);
+    for (const route of routes) {
+      if (Array.isArray(route.coords)) {
+        for (const pt of route.coords) {
+          bounds.extend(pt);
+        }
+      } else if (route.origin && route.destination) {
+        bounds.extend([route.origin.lng, route.origin.lat]);
+        bounds.extend([route.destination.lng, route.destination.lat]);
+      }
     }
 
+    const effectivePadding = padding || {
+      top: 155,
+      bottom: 165,
+      left: 52,
+      right: 52,
+    };
+
     this.map.fitBounds(bounds, {
-      padding: { top: 80, bottom: 80, left: 60, right: 60 },
-      maxZoom: 8,
-      duration: 900,
+      padding: effectivePadding,
+      maxZoom,
+      duration,
+      essential: true,
     });
   }
 
   /**
-   * Focus the camera on a single trip's origin and destination.
+   * Focus a single trip leg smoothly when clicked in the sidebar.
    */
   focusTrip(trip) {
     if (!this.map || !trip) return;
@@ -377,8 +533,8 @@ export class MapManager {
     bounds.extend([trip.destination.lng, trip.destination.lat]);
 
     this.map.fitBounds(bounds, {
-      padding: { top: 100, bottom: 100, left: 90, right: 90 },
-      maxZoom: 9,
+      padding: { top: 155, bottom: 165, left: 60, right: 60 },
+      maxZoom: 8.5,
       duration: 850,
     });
   }
