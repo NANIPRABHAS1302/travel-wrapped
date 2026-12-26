@@ -300,7 +300,7 @@ export class ReelController {
 
     // Smooth cinematic zoom-out showing the full travel network
     this.mapManager.fitToRoutes(this.routes, {
-      duration: 1850,
+      duration: 1500,
       padding: { top: 175, bottom: 185, left: 56, right: 56 },
       maxZoom: 7.2,
     });
@@ -485,6 +485,21 @@ export class ReelController {
       cumulativeDistanceKm,
       stats: this.recapStats,
     });
+  }
+
+  /**
+   * Snapshot of playback progress used by VideoExporter during recording.
+   */
+  getExportStatus() {
+    const progress =
+      this.totalTimelineMs > 0 ? clamp(this.elapsedMs / this.totalTimelineMs, 0, 1) : 0;
+    return {
+      status: this.status,
+      progress,
+      activeLegIndex: Math.max(0, this.lastRenderedLegIdx),
+      totalLegs: this.routes.length,
+      year: this.recapStats?.year || String(new Date().getFullYear()),
+    };
   }
 
   #emitState() {

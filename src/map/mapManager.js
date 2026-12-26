@@ -144,6 +144,13 @@ export class MapManager {
     this.vehicleEl = null;
     this.vehicleImg = null;
     this.vehicleMode = null;
+    this.vehicleState = {
+      visible: false,
+      lng: 78.4867,
+      lat: 17.385,
+      bearingDeg: 0,
+      mode: 'flight',
+    };
 
     this.resizeObserver = null;
   }
@@ -170,6 +177,13 @@ export class MapManager {
       // CRITICAL: Required for Phase 5 client-side canvas video recording
       preserveDrawingBuffer: true,
       attributionControl: false,
+      // Ensure cross-origin tiles request cleanly without credentials so canvas stays untainted
+      transformRequest: (url, resourceType) => {
+        if (resourceType === 'Tile' || resourceType === 'Image') {
+          return { url, credentials: 'omit' };
+        }
+        return { url };
+      },
     });
 
     this.map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
@@ -393,6 +407,14 @@ export class MapManager {
    * Position and rotate the top-down SVG vehicle icon along the active leg.
    */
   setVehicleState({ visible, lng, lat, bearingDeg = 0, mode = 'flight' }) {
+    this.vehicleState = {
+      visible: Boolean(visible),
+      lng: Number.isFinite(lng) ? lng : this.vehicleState.lng,
+      lat: Number.isFinite(lat) ? lat : this.vehicleState.lat,
+      bearingDeg: Number.isFinite(bearingDeg) ? bearingDeg : this.vehicleState.bearingDeg,
+      mode: mode || this.vehicleState.mode,
+    };
+
     if (!this.vehicleMarker || !this.vehicleEl) return;
 
     if (!visible) {
@@ -410,6 +432,28 @@ export class MapManager {
     this.vehicleEl.style.display = 'flex';
     this.vehicleMarker.setLngLat([lng, lat]);
     this.vehicleRotator.style.transform = `rotate(${bearingDeg.toFixed(1)}deg)`;
+  }
+
+  /**
+   * Return the current vehicle state for composite video recording.
+   */
+  getVehicleState() {
+    return { ...this.vehicleState };
+  }
+
+  /**
+   * Return all currently displayed city pills for composite video recording.
+   */
+  getVisibleCities() {
+    const cities = [];
+    for (const { city } of this.cityMarkers.values()) {
+      cities.push({
+        name: getShortCityName(city.name),
+        lat: city.lat,
+        lng: city.lng,
+      });
+    }
+    return cities;
   }
 
   /**

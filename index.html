@@ -89,6 +89,34 @@
               <span>Export JSON</span>
             </button>
           </div>
+
+          <!-- Optional Background Audio Track (MP3/WAV) -->
+          <div class="audio-upload-bar">
+            <button id="btn-add-music" class="btn btn-secondary btn-music" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+              <span id="music-btn-label">Add Music (MP3 / WAV)</span>
+            </button>
+            <input
+              id="file-music-input"
+              type="file"
+              accept="audio/mpeg,audio/wav,audio/mp4,audio/ogg,.mp3,.wav,.m4a,.ogg"
+              hidden
+            />
+            <button
+              id="btn-clear-music"
+              class="icon-btn icon-btn-sm"
+              type="button"
+              title="Remove background audio"
+              aria-label="Remove background audio"
+              hidden
+            >
+              ✕
+            </button>
+          </div>
         </section>
 
         <!-- Scrollable Body: Add Trip Form + Ordered Trip List -->
@@ -350,6 +378,15 @@
               <button type="button" class="seg-btn" data-theme="light">Light</button>
               <button type="button" class="seg-btn" data-theme="positron">Positron</button>
             </div>
+
+            <!-- Export Video CTA -->
+            <button id="btn-export-video" class="btn btn-export-video" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="2" y="5" width="15" height="14" rx="2.5" />
+                <path d="m17 10 5-3v10l-5-3Z" />
+              </svg>
+              <span>Export Video</span>
+            </button>
           </div>
         </header>
 
@@ -402,8 +439,23 @@
           </div>
         </div>
 
+        <!-- Recording Progress Banner (Visible only during active video export, outside frame) -->
+        <div id="export-progress-bar" class="export-progress-bar" role="status" aria-live="polite" hidden>
+          <div class="export-progress-info">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <strong id="export-progress-text" class="export-progress-text">Preparing export…</strong>
+            <span id="export-progress-percent" class="export-progress-percent">0%</span>
+          </div>
+          <div class="export-progress-track">
+            <div id="export-progress-fill" class="export-progress-fill" style="width: 0%"></div>
+          </div>
+          <button id="btn-cancel-export" class="btn btn-cancel-export" type="button">
+            Cancel Export
+          </button>
+        </div>
+
         <!-- Bottom Playback Controls Bar (Outside the Video Frame) -->
-        <footer class="playback-bar" aria-label="Reel Playback Controls">
+        <footer id="playback-bar" class="playback-bar" aria-label="Reel Playback Controls">
           <div class="playback-actions">
             <button id="btn-play-pause" class="btn btn-play" type="button" disabled>
               <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

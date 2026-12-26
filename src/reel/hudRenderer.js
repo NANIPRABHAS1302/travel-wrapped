@@ -117,7 +117,7 @@ export class HudRenderer {
   /**
    * Composite the active HUD directly onto a 2D Canvas (e.g. 1080x1920) for Phase 5 video export.
    */
-  drawHudToCanvas(ctx, width, height, state = this.lastState) {
+  drawHudToCanvas(ctx, width, height, state = this.lastState, { includeVignette = true } = {}) {
     if (!ctx || !state || state.phase === 'empty') return;
 
     const scale = Math.min(width, height) / 1080;
@@ -125,18 +125,20 @@ export class HudRenderer {
 
     ctx.save();
 
-    // Subtle top & bottom cinematic vignette matching the DOM overlay
-    const topGrad = ctx.createLinearGradient(0, 0, 0, height * 0.24);
-    topGrad.addColorStop(0, 'rgba(5, 8, 16, 0.72)');
-    topGrad.addColorStop(1, 'rgba(5, 8, 16, 0)');
-    ctx.fillStyle = topGrad;
-    ctx.fillRect(0, 0, width, height * 0.24);
+    if (includeVignette) {
+      // Subtle top & bottom cinematic vignette matching the DOM overlay
+      const topGrad = ctx.createLinearGradient(0, 0, 0, height * 0.24);
+      topGrad.addColorStop(0, 'rgba(5, 8, 16, 0.72)');
+      topGrad.addColorStop(1, 'rgba(5, 8, 16, 0)');
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(0, 0, width, height * 0.24);
 
-    const botGrad = ctx.createLinearGradient(0, height * 0.72, 0, height);
-    botGrad.addColorStop(0, 'rgba(5, 8, 16, 0)');
-    botGrad.addColorStop(1, 'rgba(5, 8, 16, 0.82)');
-    ctx.fillStyle = botGrad;
-    ctx.fillRect(0, height * 0.72, width, height * 0.28);
+      const botGrad = ctx.createLinearGradient(0, height * 0.72, 0, height);
+      botGrad.addColorStop(0, 'rgba(5, 8, 16, 0)');
+      botGrad.addColorStop(1, 'rgba(5, 8, 16, 0.82)');
+      ctx.fillStyle = botGrad;
+      ctx.fillRect(0, height * 0.72, width, height * 0.28);
+    }
 
     // Top Dark Glass Card
     const cardW = Math.min(width - padX * 2, Math.round(920 * scale));

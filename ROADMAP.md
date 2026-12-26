@@ -1,6 +1,6 @@
 # Travel Wrapped — Project Roadmap
 
-A phase-by-phase build tracker to keep future development sessions aligned.
+A phase-by-phase build tracker to keep development sessions aligned.
 
 ---
 
@@ -33,18 +33,20 @@ A phase-by-phase build tracker to keep future development sessions aligned.
 - [x] In-frame Bottom Live Odometer (`{distance} km` / `TRAVELLED (approx)`)
 - [x] Finale Zoom-Out Recap Sequence (`fitBounds`, `{year} Recap` + gold total distance + 3-column States/Places/Journeys bar)
 - [x] Playback bar outside the frame (Play/Pause, Restart, Scrubber, `0.75×`–`2×` speed, Finale jump)
-- [x] Canvas 2D HUD mirror (`HudRenderer.drawHudToCanvas`) ready for Phase 5 video compositing
+- [x] Canvas 2D HUD mirror (`HudRenderer.drawHudToCanvas`) ready for video compositing
 
 ---
 
-## Phase 4 — Spotify Wrapped Story Cards & Deep Analytics
+## Phase 4 — Spotify Wrapped Story Cards & Deep Analytics *(Optional Future Polish)*
 - [ ] Extended analytics engine: Earth circumferences, longest/shortest leg, top city, monthly travel chart, estimated CO₂ breakdown
 - [ ] Multi-slide Spotify Wrapped–style intro & highlight story cards before/after map reel
-- [ ] Optional audio track / beat-sync hooks
 
 ---
 
-## Phase 5 — Client-Side Video Export
-- [ ] Composite `<canvas>` recorder combining MapLibre WebGL buffer (`preserveDrawingBuffer: true`) + vehicle/city layers + `HudRenderer.drawHudToCanvas()`
-- [ ] `MediaRecorder` export to `.webm` (1080×1920 for 9:16 and 1920×1080 for 16:9) and optional `.mp4` conversion
-- [ ] Export progress overlay, one-click download, and static PNG recap poster export
+## Phase 5 — Client-Side 9:16 Video Export & Audio Track ✅
+- [x] Offscreen composite `<canvas>` recorder (`src/export/videoExporter.js`) matching `1080×1920` (9:16) or `1920×1080` (16:9)
+- [x] Frame-accurate compositing of MapLibre WebGL canvas + dark vignette + projected city pills + rotating top-down SVG vehicle + `HudRenderer.drawHudToCanvas()`
+- [x] CORS-safe tile requests (`credentials: 'omit'`) and preloaded `crossOrigin = 'anonymous'` SVG vehicle icons
+- [x] High-bitrate (`8 Mbps`) `30fps` `MediaRecorder` export preferring `video/mp4;codecs=avc1` with `video/webm;codecs=vp9` / `video/webm` fallback
+- [x] Optional **Add Music (MP3 / WAV)** upload mixed via `AudioContext` + `MediaStreamAudioDestinationNode` with smooth finale fade-out
+- [x] **Export Video** button, live **Recording Progress Bar** (`Exporting leg X / Y…`), automatic 3-second Finale hold, **Cancel Export**, and automatic `.mp4`/`.webm` download

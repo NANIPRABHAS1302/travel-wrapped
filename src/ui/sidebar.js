@@ -198,15 +198,17 @@ function setupCityAutocomplete({ inputEl, dropdownEl, badgeEl, onSelect }) {
  * ordered trip list with live playback highlighting, stats, and import/export.
  */
 export class SidebarController {
-  constructor({ store, onFocusTrip, onFitBounds, onToast }) {
+  constructor({ store, onFocusTrip, onFitBounds, onToast, onAudioChange }) {
     this.store = store;
     this.onFocusTrip = onFocusTrip;
     this.onFitBounds = onFitBounds;
     this.onToast = onToast;
+    this.onAudioChange = onAudioChange;
 
     this.selectedMode = 'flight';
     this.selectedOrigin = null;
     this.selectedDestination = null;
+    this.selectedAudioFile = null;
     this.activeLegIndex = -1;
 
     this.#cacheElements();
@@ -247,6 +249,10 @@ export class SidebarController {
     this.importBtn = document.getElementById('btn-import');
     this.fileInput = document.getElementById('file-import-input');
     this.exportBtn = document.getElementById('btn-export');
+    this.addMusicBtn = document.getElementById('btn-add-music');
+    this.musicBtnLabel = document.getElementById('music-btn-label');
+    this.musicFileInput = document.getElementById('file-music-input');
+    this.clearMusicBtn = document.getElementById('btn-clear-music');
     this.fitBoundsBtn = document.getElementById('btn-fit-bounds');
     this.clearTripsBtn = document.getElementById('btn-clear-trips');
 
@@ -451,6 +457,29 @@ export class SidebarController {
       this.onToast?.(`Exported ${trips.length} legs to JSON.`, 'success');
     });
 
+    // Optional Background Audio Track (MP3/WAV)
+    this.addMusicBtn?.addEventListener('click', () => this.musicFileInput?.click());
+    this.musicFileInput?.addEventListener('change', () => {
+      const file = this.musicFileInput.files?.[0];
+      if (!file) return;
+      this.selectedAudioFile = file;
+      this.musicBtnLabel.textContent = file.name;
+      this.addMusicBtn.classList.add('has-audio');
+      this.clearMusicBtn.hidden = false;
+      this.onAudioChange?.(file);
+      this.onToast?.(`Attached music: ${file.name}`, 'success');
+    });
+
+    this.clearMusicBtn?.addEventListener('click', () => {
+      this.selectedAudioFile = null;
+      if (this.musicFileInput) this.musicFileInput.value = '';
+      this.musicBtnLabel.textContent = 'Add Music (MP3 / WAV)';
+      this.addMusicBtn.classList.remove('has-audio');
+      this.clearMusicBtn.hidden = true;
+      this.onAudioChange?.(null);
+      this.onToast?.('Removed background audio.', 'info');
+    });
+
     this.fitBoundsBtn.addEventListener('click', () => this.onFitBounds?.());
 
     this.clearTripsBtn.addEventListener('click', () => {
@@ -499,6 +528,14 @@ export class SidebarController {
 
     this.mobileCloseBtn?.addEventListener('click', closeDrawer);
     this.mobileOpenBtn?.addEventListener('click', openDrawer);
+  }
+
+  getAudioFile() {
+    return this.selectedAudioFile;
+  }
+
+  setLocked(locked) {
+    this.sidebarEl.classList.toggle('is-locked', Boolean(locked));
   }
 
   setActiveLegIndex(idx) {

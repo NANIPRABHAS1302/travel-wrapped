@@ -186,6 +186,145 @@ body {
   gap: 7px;
 }
 
+.audio-upload-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-music {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  padding: 8px 10px;
+}
+
+.btn-music span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-music.has-audio {
+  border-color: rgba(236, 72, 153, 0.55);
+  background: rgba(236, 72, 153, 0.14);
+  color: #fbcfe8;
+}
+
+.icon-btn-sm {
+  width: 32px;
+  height: 32px;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+.sidebar.is-locked {
+  pointer-events: none;
+  opacity: 0.55;
+  filter: saturate(0.75);
+}
+
+.btn-export-video {
+  background: linear-gradient(135deg, #f43f5e 0%, #ec4899 100%);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(244, 63, 94, 0.32);
+}
+
+.btn-export-video:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+/* Recording Progress Bar (Shown cleanly above playback controls during export) */
+.export-progress-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 18px;
+  background: rgba(15, 23, 42, 0.96);
+  border-top: 1px solid rgba(244, 63, 94, 0.45);
+  z-index: 20;
+  flex-wrap: wrap;
+}
+
+.export-progress-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 195px;
+}
+
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f43f5e;
+  box-shadow: 0 0 10px #f43f5e;
+  animation: rec-pulse 1s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes rec-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+.export-progress-text {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.export-progress-percent {
+  font-family: 'Space Grotesk', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--mode-flight);
+}
+
+.export-progress-track {
+  flex: 1;
+  min-width: 120px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.export-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-crimson), var(--mode-flight));
+  transition: width 0.14s linear;
+}
+
+.btn-cancel-export {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.5);
+  color: #fecdd3;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  border-radius: 999px;
+}
+
+.btn-cancel-export:hover {
+  background: rgba(244, 63, 94, 0.28);
+}
+
+.is-control-locked {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
 /* ============================================================
    Buttons & Inputs
    ============================================================ */
